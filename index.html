@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GreenFood — Manger frais, manger vrai</title>
+  <meta name="description" content="Bols, salades et soupes de saison, préparés le matin même et livrés chez vous." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header class="entete">
+    <a class="logo" href="#">green<span>food</span></a>
+    <button id="bouton-panier" class="bouton-panier" aria-label="Ouvrir le panier">
+      🧺 Panier <span id="compteur-panier" class="compteur">0</span>
+    </button>
+  </header>
+
+  <main>
+
+    <section class="hero">
+      <p class="eyebrow">Préparé ce matin · Livré aujourd'hui</p>
+      <h1>Manger frais,<br /><em>manger vrai.</em></h1>
+      <p class="hero-texte">
+        Des bols, soupes et salades cuisinés chaque matin avec des produits
+        de saison, locaux quand c'est possible, bons tout le temps.
+      </p>
+    </section>
+
+    <nav class="filtres" aria-label="Filtrer par catégorie">
+      <button class="filtre actif" data-cat="tous">Tout</button>
+      <button class="filtre" data-cat="bols">Bols</button>
+      <button class="filtre" data-cat="salades">Salades</button>
+      <button class="filtre" data-cat="soupes">Soupes</button>
+      <button class="filtre" data-cat="wraps">Wraps</button>
+      <button class="filtre" data-cat="boissons">Boissons</button>
+    </nav>
+
+
+    <section id="grille-produits" class="grille" aria-live="polite">
+      <p class="chargement">Chargement du menu…</p>
+    </section>
+  </main>
+
+
+  <aside id="panneau-panier" class="panier" aria-hidden="true">
+    <div class="panier-entete">
+      <h2>Votre panier</h2>
