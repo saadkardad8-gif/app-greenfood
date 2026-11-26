@@ -49,3 +49,19 @@
   <aside id="panneau-panier" class="panier" aria-hidden="true">
     <div class="panier-entete">
       <h2>Votre panier</h2>
+      <button id="fermer-panier" class="fermer" aria-label="Fermer le panier">✕</button>
+    </div>
+    <p id="panier-vide" class="panier-vide">Votre panier est vide. Ajoutez un plat !</p>
+    <ul id="liste-panier" class="panier-liste"></ul>
+    <div class="panier-pied">
+      <p class="total"><span>Total</span> <strong id="total-panier">0,00 €</strong></p>
+      <button id="commander" class="bouton-principal" disabled>Commander</button>
+      <p id="confirmation" class="confirmation" role="status"></p>
+    </div>
+  </aside>
+
+  <div id="voile" class="voile" hidden></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
