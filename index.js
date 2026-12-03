@@ -49,6 +49,10 @@ app.post("/api/commandes", (req, res) => {
   });
 });
 
-app.listen(PORT, () => {
-  console.log(` GreenFood en ligne sur http://localhost:${PORT}`);
-});
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(` GreenFood en ligne sur http://localhost:${PORT}`);
+  });
+}
+
+module.exports = app;
