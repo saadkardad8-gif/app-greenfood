@@ -5,6 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GreenFood — Manger frais, manger vrai</title>
   <meta name="description" content="Bols, salades et soupes de saison, préparés le matin même et livrés chez vous." />
+  <script>
+    (function () {
+      try {
+        var pref = localStorage.getItem("greenfood-theme");
+        var systeme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", pref || systeme);
+      } catch (err) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -13,17 +24,21 @@
 <body>
 
   <header class="entete">
-    <a class="logo" href="#">green<span>food</span></a>
-    <button id="bouton-panier" class="bouton-panier" aria-label="Ouvrir le panier">
-      🧺 Panier <span id="compteur-panier" class="compteur">0</span>
-    </button>
+    <a class="logo" href="index.html">green<span>food</span></a>
+    <div class="actions-entete">
+      <div class="zone-auth" id="zone-auth"></div>
+      <button id="bouton-theme" class="bouton-theme" type="button" aria-label="Changer de thème">🌙</button>
+      <button id="bouton-panier" class="bouton-panier" aria-label="Ouvrir le panier">
+        🧺 Panier <span id="compteur-panier" class="compteur">0</span>
+      </button>
+    </div>
   </header>
 
   <main>
 
     <section class="hero">
       <p class="eyebrow">Préparé ce matin · Livré aujourd'hui</p>
-      <h1>Manger frais,<br /><em>manger vrai.</em></h1>
+      <h1>Manger frais, <br /><em>manger vrai.</em></h1>
       <p class="hero-texte">
         Des bols, soupes et salades cuisinés chaque matin avec des produits
         de saison, locaux quand c'est possible, bons tout le temps.
@@ -62,6 +77,13 @@
 
   <div id="voile" class="voile" hidden></div>
 
+  <footer class="pied">
+    <p>🌱 GreenFood — préparé avec amour chaque matin.</p>
+  </footer>
+
+  <script src="theme.js"></script>
+  <script src="auth.js"></script>
+  <script src="panier.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

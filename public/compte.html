@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mon compte — GreenFood</title>
+  <script>
+    (function () {
+      try {
+        var pref = localStorage.getItem("greenfood-theme");
+        var systeme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", pref || systeme);
+      } catch (err) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header class="entete">
+    <a class="logo" href="index.html">green<span>food</span></a>
+    <div class="actions-entete">
+      <div class="zone-auth" id="zone-auth"></div>
+      <button id="bouton-theme" class="bouton-theme" type="button" aria-label="Changer de thème">🌙</button>
+    </div>
+  </header>
+
+  <section class="entete-page">
+    <h1>Mon compte</h1>
+    <p>Vos informations et l'historique de vos commandes.</p>
+  </section>
+
+  <main id="contenu-compte" class="grille-compte">
+    <p class="chargement">Chargement…</p>
+  </main>
+
+  <script src="theme.js"></script>
+  <script src="auth.js"></script>
+  <script>
+    const formatPrix = (n) =>
+      Number(n).toLocaleString("fr-FR", { style: "currency", currency: "EUR" });
+    const formatDate = (iso) =>
+      new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
+
+    function initiale(nom) {
+      return (nom || "?").trim().charAt(0).toUpperCase();
+    }
+
+    async function chargerCompte(utilisateur) {
+      const contenu = document.getElementById("contenu-compte");
+
+      if (!utilisateur) {
+        window.location.href = "connexion.html";
+        return;
+      }
+
+      let commandes = [];
+      try {
+        const reponse = await fetch("/api/mes-commandes");
+        if (reponse.ok) commandes = await reponse.json();
+      } catch (err) {
+        console.error(err);
+      }
+
+      const blocCommandes = commandes.length
+        ? `<ul class="liste-commandes">
+            ${commandes
+              .map(
+                (c) => `
+              <li class="commande-item">
+                <div class="commande-entete">
+                  <span class="commande-numero">Commande ${c.numero}</span>
+                  <span class="commande-date">${formatDate(c.date)}</span>
+                </div>
+                <p class="commande-articles">${c.articles
+                  .map((a) => `${a.quantite} × ${a.nom}`)
+                  .join(" · ")}</p>
+                <p class="commande-total">${formatPrix(c.total)}</p>
+              </li>`
+              )
+              .join("")}
+          </ul>`
+        : `<div class="aucune-commande">
+            <p>Vous n'avez encore passé aucune commande.</p>
+            <p><a href="index.html">Découvrir le menu →</a></p>
+          </div>`;
+
+      contenu.innerHTML = `
+        <aside class="carte-profil">
+          <div class="avatar-initiale">${initiale(utilisateur.nom)}</div>
+          <h2>${utilisateur.nom}</h2>
+          <p class="email-profil">${utilisateur.email}</p>
+          <p class="depuis">Membre depuis le ${formatDate(utilisateur.dateCreation)}</p>
+        </aside>
+        <section class="section-commandes">
+          <h2>Mes commandes</h2>
+          ${blocCommandes}
+        </section>
+      `;
+    }
+
+    document.addEventListener("greenfood:auth-pret", (e) => chargerCompte(e.detail.utilisateur));
+  </script>
+</body>
+</html>

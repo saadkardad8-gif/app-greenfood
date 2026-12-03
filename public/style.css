@@ -7,10 +7,27 @@
   --papier: #fbfdf6;
   --radis:  #d9532b;
   --ligne:  #cfdfc8;
+  --surface:#ffffff;
+  --ombre:  rgba(20, 39, 28, 0.35);
 
-  --feuille-radius: 22px 64px 22px 64px; 
+  --feuille-radius: 22px 64px 22px 64px;
   --display: "Bricolage Grotesque", sans-serif;
   --corps: "Instrument Sans", system-ui, sans-serif;
+
+  color-scheme: light;
+}
+
+/* ---------- Mode sombre ---------- */
+html[data-theme="dark"] {
+  --sapin:  #eef6ea;
+  --feuille:#6fbf83;
+  --pousse: #1c2e20;
+  --papier: #0f1912;
+  --radis:  #e8713f;
+  --ligne:  #28392c;
+  --surface:#172019;
+  --ombre:  rgba(0, 0, 0, 0.55);
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -23,6 +40,7 @@ body {
   color: var(--sapin);
   line-height: 1.55;
   min-height: 100vh;
+  transition: background 0.25s ease, color 0.25s ease;
 }
 
 .entete {
@@ -32,11 +50,86 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
   padding: 14px clamp(16px, 5vw, 48px);
   background: color-mix(in srgb, var(--papier) 88%, transparent);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--ligne);
+  transition: background 0.25s ease, border-color 0.25s ease;
 }
+
+.actions-entete {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* ---------- Zone connexion dans l'en-tête ---------- */
+.zone-auth {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.92rem;
+}
+
+.lien-auth {
+  font-family: var(--corps);
+  font-weight: 600;
+  color: var(--sapin);
+  text-decoration: none;
+  padding: 8px 14px;
+  border-radius: 8px 20px 8px 20px;
+  border: 1.5px solid var(--ligne);
+  transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
+  white-space: nowrap;
+}
+.lien-auth:hover { border-color: var(--feuille); color: var(--feuille); }
+.lien-auth.plein {
+  background: var(--sapin);
+  color: var(--papier);
+  border-color: var(--sapin);
+}
+.lien-auth.plein:hover { background: var(--feuille); border-color: var(--feuille); color: var(--papier); }
+
+.salutation {
+  font-weight: 600;
+  color: var(--feuille);
+  white-space: nowrap;
+}
+.salutation .nom-utilisateur { color: var(--sapin); }
+
+.bouton-texte {
+  font-family: var(--corps);
+  font-weight: 600;
+  font-size: 0.9rem;
+  background: none;
+  border: none;
+  color: var(--sapin);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 4px 2px;
+}
+.bouton-texte:hover { color: var(--radis); }
+
+/* ---------- Bascule thème ---------- */
+.bouton-theme {
+  width: 38px; height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px 22px 10px 22px;
+  border: 1.5px solid var(--ligne);
+  background: var(--surface);
+  color: var(--sapin);
+  cursor: pointer;
+  font-size: 1.05rem;
+  transition: border-color 0.18s ease, transform 0.18s ease, background 0.25s ease;
+  flex-shrink: 0;
+}
+.bouton-theme:hover { border-color: var(--feuille); transform: rotate(14deg); }
+.bouton-theme:active { transform: scale(0.9) rotate(14deg); }
 
 .logo {
   font-family: var(--display);
@@ -79,6 +172,7 @@ body {
   margin: 0 auto;
   padding: clamp(48px, 9vw, 96px) 20px 32px;
   text-align: center;
+  animation: apparition 0.6s ease both;
 }
 
 .eyebrow {
@@ -130,6 +224,7 @@ body {
   justify-content: center;
   gap: 10px;
   padding: 12px 20px 36px;
+  animation: apparition 0.6s ease 0.08s both;
 }
 
 .filtre {
@@ -161,22 +256,39 @@ body {
   padding: 0 clamp(16px, 5vw, 48px) 72px;
 }
 
-.chargement { grid-column: 1 / -1; text-align: center; color: var(--feuille); }
+.chargement {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: var(--feuille);
+  animation: clignotementDoux 1.4s ease-in-out infinite;
+}
+
+@keyframes clignotementDoux {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
 
 .carte {
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--ligne);
   border-radius: var(--feuille-radius);
   padding: 26px 24px 22px;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.25s ease, border-color 0.25s ease;
+  animation: apparition 0.5s ease both;
 }
 .carte:hover {
   transform: translateY(-4px);
-  box-shadow: 0 14px 30px -16px rgba(20, 39, 28, 0.35);
+  box-shadow: 0 14px 30px -16px var(--ombre);
 }
+.carte-lien {
+  text-decoration: none;
+  color: inherit;
+  display: block;
+}
+.carte-lien:hover h3 { color: var(--feuille); }
 
 .carte .emoji {
   font-size: 2.4rem;
@@ -293,12 +405,14 @@ body {
 .quantite button {
   width: 26px; height: 26px;
   border: 1.5px solid var(--ligne);
-  background: #fff;
+  background: var(--surface);
   border-radius: 6px 14px 6px 14px;
   cursor: pointer;
   font-weight: 600;
   color: var(--sapin);
+  transition: border-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
 }
+.quantite button:active { transform: scale(0.92); }
 .quantite button:hover { border-color: var(--feuille); color: var(--feuille); }
 
 .panier-vide { color: color-mix(in srgb, var(--sapin) 60%, var(--feuille)); font-size: 0.95rem; padding: 16px 0; }
@@ -328,7 +442,7 @@ body {
 .voile {
   position: fixed;
   inset: 0;
-  background: rgba(20, 39, 28, 0.45);
+  background: var(--ombre);
   z-index: 30;
 }
 
@@ -341,6 +455,360 @@ body {
   color: color-mix(in srgb, var(--sapin) 65%, var(--feuille));
 }
 
+/* =====================================================================
+   Animations génériques
+   ===================================================================== */
+
+@keyframes apparition {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes apparitionDouce {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.grille .carte:nth-child(1) { animation-delay: 0.02s; }
+.grille .carte:nth-child(2) { animation-delay: 0.06s; }
+.grille .carte:nth-child(3) { animation-delay: 0.10s; }
+.grille .carte:nth-child(4) { animation-delay: 0.14s; }
+.grille .carte:nth-child(5) { animation-delay: 0.18s; }
+.grille .carte:nth-child(6) { animation-delay: 0.22s; }
+.grille .carte:nth-child(n+7) { animation-delay: 0.26s; }
+
+.apparition { animation: apparitionDouce 0.4s ease both; }
+
+/* =====================================================================
+   Formulaires (connexion, inscription, avis…)
+   ===================================================================== */
+
+.page-etroite {
+  max-width: 460px;
+  margin: 0 auto;
+  padding: clamp(40px, 8vw, 72px) 20px 80px;
+}
+
+.carte-formulaire {
+  background: var(--surface);
+  border: 1px solid var(--ligne);
+  border-radius: 26px 64px 26px 64px;
+  padding: clamp(28px, 5vw, 42px);
+  animation: apparition 0.45s ease both;
+  transition: background 0.25s ease, border-color 0.25s ease;
+}
+
+.carte-formulaire h1 {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(1.6rem, 4vw, 2rem);
+  letter-spacing: -0.02em;
+  margin-bottom: 6px;
+}
+
+.sous-titre-form {
+  color: color-mix(in srgb, var(--sapin) 70%, var(--feuille));
+  font-size: 0.95rem;
+  margin-bottom: 26px;
+}
+
+.champ {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+
+.champ label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--sapin);
+}
+
+.champ input,
+.champ textarea {
+  font-family: var(--corps);
+  font-size: 0.98rem;
+  color: var(--sapin);
+  background: var(--papier);
+  border: 1.5px solid var(--ligne);
+  border-radius: 10px 22px 10px 22px;
+  padding: 11px 14px;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.25s ease;
+}
+.champ input:focus,
+.champ textarea:focus {
+  outline: none;
+  border-color: var(--feuille);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--feuille) 20%, transparent);
+}
+.champ textarea { resize: vertical; min-height: 90px; }
+
+.aide-champ { font-size: 0.78rem; color: color-mix(in srgb, var(--sapin) 60%, var(--feuille)); }
+
+.erreur-form {
+  background: color-mix(in srgb, var(--radis) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--radis) 40%, transparent);
+  color: var(--radis);
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 10px 14px;
+  border-radius: 10px 20px 10px 20px;
+  margin-bottom: 18px;
+  display: none;
+}
+.erreur-form.visible { display: block; animation: apparition 0.3s ease both; }
+
+.succes-form {
+  background: color-mix(in srgb, var(--feuille) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--feuille) 40%, transparent);
+  color: var(--feuille);
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 10px 14px;
+  border-radius: 10px 20px 10px 20px;
+  margin-bottom: 18px;
+  display: none;
+}
+.succes-form.visible { display: block; animation: apparition 0.3s ease both; }
+
+.bouton-principal.large { padding: 14px; font-size: 1.02rem; }
+.bouton-principal:active:not(:disabled) { transform: scale(0.98); }
+
+.lien-bas-form {
+  text-align: center;
+  margin-top: 22px;
+  font-size: 0.92rem;
+  color: color-mix(in srgb, var(--sapin) 70%, var(--feuille));
+}
+.lien-bas-form a { color: var(--feuille); font-weight: 600; text-decoration: none; }
+.lien-bas-form a:hover { text-decoration: underline; }
+
+/* =====================================================================
+   Mon compte
+   ===================================================================== */
+
+.entete-page {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: clamp(36px, 7vw, 64px) clamp(16px, 5vw, 48px) 8px;
+}
+.entete-page h1 {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(1.8rem, 5vw, 2.6rem);
+  letter-spacing: -0.02em;
+}
+.entete-page p { color: color-mix(in srgb, var(--sapin) 70%, var(--feuille)); margin-top: 6px; }
+
+.grille-compte {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 24px clamp(16px, 5vw, 48px) 80px;
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.carte-profil {
+  background: var(--surface);
+  border: 1px solid var(--ligne);
+  border-radius: var(--feuille-radius);
+  padding: 26px 22px;
+  text-align: center;
+  animation: apparition 0.45s ease both;
+}
+.avatar-initiale {
+  width: 64px; height: 64px;
+  margin: 0 auto 14px;
+  border-radius: 18px 30px 18px 30px;
+  background: var(--pousse);
+  color: var(--feuille);
+  display: grid;
+  place-items: center;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.6rem;
+}
+.carte-profil h2 { font-family: var(--display); font-size: 1.15rem; margin-bottom: 2px; }
+.carte-profil .email-profil { font-size: 0.85rem; color: color-mix(in srgb, var(--sapin) 65%, var(--feuille)); word-break: break-word; }
+.carte-profil .depuis { margin-top: 12px; font-size: 0.78rem; color: color-mix(in srgb, var(--sapin) 55%, var(--feuille)); }
+
+.section-commandes h2 {
+  font-family: var(--display);
+  font-size: 1.3rem;
+  margin-bottom: 16px;
+}
+
+.liste-commandes { display: flex; flex-direction: column; gap: 14px; list-style: none; }
+
+.commande-item {
+  background: var(--surface);
+  border: 1px solid var(--ligne);
+  border-radius: 18px 36px 18px 36px;
+  padding: 18px 20px;
+  animation: apparition 0.4s ease both;
+  transition: background 0.25s ease, border-color 0.25s ease;
+}
+.commande-entete {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.commande-numero { font-family: var(--display); font-weight: 700; color: var(--feuille); }
+.commande-date { font-size: 0.82rem; color: color-mix(in srgb, var(--sapin) 60%, var(--feuille)); }
+.commande-articles { font-size: 0.88rem; color: color-mix(in srgb, var(--sapin) 72%, var(--feuille)); }
+.commande-total { margin-top: 8px; font-weight: 700; text-align: right; }
+
+.aucune-commande {
+  text-align: center;
+  padding: 48px 20px;
+  color: color-mix(in srgb, var(--sapin) 60%, var(--feuille));
+  background: var(--surface);
+  border: 1.5px dashed var(--ligne);
+  border-radius: var(--feuille-radius);
+}
+.aucune-commande a { color: var(--feuille); font-weight: 600; }
+
+/* =====================================================================
+   Fiche produit
+   ===================================================================== */
+
+.fil-ariane {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 20px clamp(16px, 5vw, 48px) 0;
+  font-size: 0.86rem;
+}
+.fil-ariane a { color: var(--feuille); text-decoration: none; font-weight: 600; }
+.fil-ariane a:hover { text-decoration: underline; }
+
+.detail-produit {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 24px clamp(16px, 5vw, 48px) 16px;
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: clamp(24px, 4vw, 56px);
+  align-items: center;
+}
+
+.vignette-produit {
+  aspect-ratio: 1;
+  border-radius: 40px 100px 40px 100px;
+  background: var(--pousse);
+  display: grid;
+  place-items: center;
+  font-size: clamp(5rem, 14vw, 9rem);
+  animation: apparition 0.5s ease both;
+}
+
+.infos-produit { animation: apparition 0.5s ease 0.08s both; }
+.infos-produit .badge-saison { margin-bottom: 10px; }
+.infos-produit h1 {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(1.8rem, 4.2vw, 2.6rem);
+  letter-spacing: -0.02em;
+  margin-bottom: 10px;
+}
+.note-resume {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  font-size: 0.92rem;
+  color: color-mix(in srgb, var(--sapin) 70%, var(--feuille));
+}
+.etoiles { color: var(--radis); letter-spacing: 1px; }
+.infos-produit .desc-longue {
+  color: color-mix(in srgb, var(--sapin) 75%, var(--feuille));
+  margin-bottom: 20px;
+  font-size: 1.02rem;
+}
+.ligne-achat {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.ligne-achat .prix { font-size: 1.7rem; }
+
+.section-avis, .section-suggestions {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 36px clamp(16px, 5vw, 48px);
+}
+.section-avis h2, .section-suggestions h2 {
+  font-family: var(--display);
+  font-size: 1.4rem;
+  margin-bottom: 18px;
+}
+
+.formulaire-avis {
+  background: var(--pousse);
+  border-radius: 20px 44px 20px 44px;
+  padding: 22px clamp(18px, 4vw, 28px);
+  margin-bottom: 26px;
+}
+.formulaire-avis p.consigne { font-weight: 600; margin-bottom: 4px; }
+
+.selecteur-etoiles {
+  display: flex;
+  gap: 6px;
+  margin: 10px 0 16px;
+}
+.selecteur-etoiles button {
+  background: none;
+  border: none;
+  font-size: 1.6rem;
+  cursor: pointer;
+  color: var(--ligne);
+  transition: color 0.15s ease, transform 0.12s ease;
+  line-height: 1;
+}
+.selecteur-etoiles button:hover,
+.selecteur-etoiles button:focus-visible { transform: scale(1.15); }
+.selecteur-etoiles button.pleine { color: var(--radis); }
+
+.invite-connexion {
+  background: var(--pousse);
+  border-radius: 20px 44px 20px 44px;
+  padding: 22px clamp(18px, 4vw, 28px);
+  margin-bottom: 26px;
+  font-size: 0.95rem;
+}
+.invite-connexion a { color: var(--feuille); font-weight: 700; text-decoration: none; }
+.invite-connexion a:hover { text-decoration: underline; }
+
+.liste-avis { display: flex; flex-direction: column; gap: 14px; list-style: none; }
+.avis-item {
+  border: 1px solid var(--ligne);
+  background: var(--surface);
+  border-radius: 16px 32px 16px 32px;
+  padding: 16px 20px;
+  animation: apparition 0.35s ease both;
+}
+.avis-entete {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+.avis-auteur { font-weight: 700; }
+.avis-date { font-size: 0.78rem; color: color-mix(in srgb, var(--sapin) 55%, var(--feuille)); }
+.avis-commentaire { font-size: 0.94rem; color: color-mix(in srgb, var(--sapin) 78%, var(--feuille)); }
+.aucun-avis { color: color-mix(in srgb, var(--sapin) 60%, var(--feuille)); font-style: italic; }
+
+.grille-suggestions {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 18px;
+}
 
 :focus-visible { outline: 3px solid var(--feuille); outline-offset: 2px; }
 
@@ -352,4 +820,10 @@ body {
 @media (max-width: 520px) {
   .grille { grid-template-columns: 1fr; }
   .hero h1 br { display: none; }
+}
+
+@media (max-width: 760px) {
+  .detail-produit { grid-template-columns: 1fr; }
+  .vignette-produit { max-width: 280px; margin: 0 auto; }
+  .grille-compte { grid-template-columns: 1fr; }
 }

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Connexion — GreenFood</title>
+  <script>
+    (function () {
+      try {
+        var pref = localStorage.getItem("greenfood-theme");
+        var systeme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", pref || systeme);
+      } catch (err) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header class="entete">
+    <a class="logo" href="index.html">green<span>food</span></a>
+    <div class="actions-entete">
+      <div class="zone-auth" id="zone-auth"></div>
+      <button id="bouton-theme" class="bouton-theme" type="button" aria-label="Changer de thème">🌙</button>
+    </div>
+  </header>
+
+  <main class="page-etroite">
+    <div class="carte-formulaire">
+      <h1>Bon retour !</h1>
+      <p class="sous-titre-form">Connectez-vous pour retrouver vos commandes et laisser des avis.</p>
+
+      <p id="erreur" class="erreur-form" role="alert"></p>
+
+      <form id="form-connexion" novalidate>
+        <div class="champ">
+          <label for="email">Adresse e-mail</label>
+          <input type="email" id="email" name="email" autocomplete="email" required />
+        </div>
+        <div class="champ">
+          <label for="motDePasse">Mot de passe</label>
+          <input type="password" id="motDePasse" name="motDePasse" autocomplete="current-password" required />
+        </div>
+        <button type="submit" class="bouton-principal large">Se connecter</button>
+      </form>
+
+      <p class="lien-bas-form">Pas encore de compte ? <a href="inscription.html">Créer un compte</a></p>
+    </div>
+  </main>
+
+  <script src="theme.js"></script>
+  <script src="auth.js"></script>
+  <script>
+    const formulaire = document.getElementById("form-connexion");
+    const erreur = document.getElementById("erreur");
+
+    formulaire.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      erreur.classList.remove("visible");
+
+      const boutonEnvoi = formulaire.querySelector("button[type=submit]");
+      boutonEnvoi.disabled = true;
+
+      const email = document.getElementById("email").value.trim();
+      const motDePasse = document.getElementById("motDePasse").value;
+
+      try {
+        const reponse = await fetch("/api/connexion", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, motDePasse }),
+        });
+        const data = await reponse.json();
+        if (!reponse.ok) throw new Error(data.erreur || "Connexion impossible.");
+        window.location.href = "index.html";
+      } catch (err) {
+        erreur.textContent = err.message;
+        erreur.classList.add("visible");
+        boutonEnvoi.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

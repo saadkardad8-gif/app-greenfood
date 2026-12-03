@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fiche plat — GreenFood</title>
+  <script>
+    (function () {
+      try {
+        var pref = localStorage.getItem("greenfood-theme");
+        var systeme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", pref || systeme);
+      } catch (err) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header class="entete">
+    <a class="logo" href="index.html">green<span>food</span></a>
+    <div class="actions-entete">
+      <div class="zone-auth" id="zone-auth"></div>
+      <button id="bouton-theme" class="bouton-theme" type="button" aria-label="Changer de thème">🌙</button>
+      <button id="bouton-panier" class="bouton-panier" aria-label="Ouvrir le panier">
+        🧺 Panier <span id="compteur-panier" class="compteur">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <nav class="fil-ariane" aria-label="Fil d'Ariane">
+      <a href="index.html">Accueil</a> › <a href="index.html" id="fil-ariane-cat">Catégorie</a> › <span id="fil-ariane-nom">Plat</span>
+    </nav>
+
+    <section id="detail-produit" class="detail-produit">
+      <p class="chargement">Chargement du plat…</p>
+    </section>
+
+    <section class="section-avis">
+      <h2>Avis clients</h2>
+      <div id="zone-formulaire-avis"></div>
+      <div id="zone-avis"><p class="chargement">Chargement des avis…</p></div>
+    </section>
+
+    <section class="section-suggestions" id="section-suggestions">
+      <h2>Vous aimerez aussi</h2>
+      <div class="grille-suggestions" id="zone-suggestions"></div>
+    </section>
+  </main>
+
+  <aside id="panneau-panier" class="panier" aria-hidden="true">
+    <div class="panier-entete">
+      <h2>Votre panier</h2>
+      <button id="fermer-panier" class="fermer" aria-label="Fermer le panier">✕</button>
+    </div>
+    <p id="panier-vide" class="panier-vide">Votre panier est vide. Ajoutez un plat !</p>
+    <ul id="liste-panier" class="panier-liste"></ul>
+    <div class="panier-pied">
+      <p class="total"><span>Total</span> <strong id="total-panier">0,00 €</strong></p>
+      <button id="commander" class="bouton-principal" disabled>Commander</button>
+      <p id="confirmation" class="confirmation" role="status"></p>
+    </div>
+  </aside>
+
+  <div id="voile" class="voile" hidden></div>
+
+  <footer class="pied">
+    <p>🌱 GreenFood — préparé avec amour chaque matin.</p>
+  </footer>
+
+  <script src="theme.js"></script>
+  <script src="auth.js"></script>
+  <script src="panier.js"></script>
+  <script src="produit.js"></script>
+</body>
+</html>
