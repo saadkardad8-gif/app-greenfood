@@ -1,3 +1,9 @@
+// En local uniquement : charge les variables de .env (DATABASE_URL, etc.).
+// Sur Vercel, les variables d'environnement du projet sont déjà fournies.
+if (!process.env.VERCEL) {
+  require("dotenv").config();
+}
+
 const express = require("express");
 const path = require("path");
 const cookieParser = require("cookie-parser");
@@ -29,6 +35,18 @@ app.use(cookieParser());
 app.use(identifier);
 app.use(express.static(path.join(__dirname, "public")));
 
+// Petit utilitaire : capture les erreurs d'une route async (requêtes vers la
+// base de données incluses) pour renvoyer une erreur 500 propre au lieu de
+// faire planter le serveur ou laisser la requête sans réponse.
+function route(gestionnaire) {
+  return (req, res, next) => {
+    Promise.resolve(gestionnaire(req, res, next)).catch((err) => {
+      console.error(err);
+      res.status(500).json({ erreur: "Erreur serveur." });
+    });
+  };
+}
+
 /* ---------------------------- Produits ---------------------------- */
 
 app.get("/api/produits", (req, res) => {
@@ -39,15 +57,19 @@ app.get("/api/produits", (req, res) => {
   res.json(resultat);
 });
 
-app.get("/api/produits/:id", (req, res) => {
+app.get("/api/produits/:id", route(async (req, res) => {
   const produit = produits.find((p) => p.id === Number(req.params.id));
   if (!produit) return res.status(404).json({ erreur: "Produit introuvable." });
+  const [moyenneAvis, avisListe] = await Promise.all([
+    avisStockage.moyenneDuProduit(produit.id),
+    avisStockage.avisDuProduit(produit.id),
+  ]);
   res.json({
     ...produit,
-    moyenneAvis: avisStockage.moyenneDuProduit(produit.id),
-    nombreAvis: avisStockage.avisDuProduit(produit.id).length,
+    moyenneAvis,
+    nombreAvis: avisListe.length,
   });
-});
+}));
 
 app.get("/api/produits/:id/suggestions", (req, res) => {
   const id = Number(req.params.id);
@@ -61,15 +83,16 @@ app.get("/api/produits/:id/suggestions", (req, res) => {
 
 /* ------------------------------ Avis ------------------------------- */
 
-app.get("/api/produits/:id/avis", (req, res) => {
+app.get("/api/produits/:id/avis", route(async (req, res) => {
   const produitId = Number(req.params.id);
-  res.json({
-    avis: avisStockage.avisDuProduit(produitId),
-    moyenne: avisStockage.moyenneDuProduit(produitId),
-  });
-});
+  const [avis, moyenne] = await Promise.all([
+    avisStockage.avisDuProduit(produitId),
+    avisStockage.moyenneDuProduit(produitId),
+  ]);
+  res.json({ avis, moyenne });
+}));
 
-app.post("/api/produits/:id/avis", exigerConnexion, (req, res) => {
+app.post("/api/produits/:id/avis", exigerConnexion, route(async (req, res) => {
   const produitId = Number(req.params.id);
   const produit = produits.find((p) => p.id === produitId);
   if (!produit) return res.status(404).json({ erreur: "Produit introuvable." });
@@ -80,7 +103,7 @@ app.post("/api/produits/:id/avis", exigerConnexion, (req, res) => {
     return res.status(400).json({ erreur: "La note doit être un entier entre 1 et 5." });
   }
 
-  const avis = avisStockage.enregistrerAvis({
+  const avis = await avisStockage.enregistrerAvis({
     produitId,
     utilisateurId: req.utilisateur.id,
     nomUtilisateur: req.utilisateur.nom,
@@ -88,11 +111,11 @@ app.post("/api/produits/:id/avis", exigerConnexion, (req, res) => {
     commentaire,
   });
   res.status(201).json(avis);
-});
+}));
 
 /* --------------------------- Commandes ------------------------------ */
 
-app.post("/api/commandes", (req, res) => {
+app.post("/api/commandes", route(async (req, res) => {
   const { articles } = req.body || {};
   if (!Array.isArray(articles) || articles.length === 0) {
     return res.status(400).json({ erreur: "Le panier est vide." });
@@ -118,18 +141,18 @@ app.post("/api/commandes", (req, res) => {
     total: Number(total.toFixed(2)),
     date: new Date().toISOString(),
   };
-  commandesStockage.ajouterCommande(commande);
+  await commandesStockage.ajouterCommande(commande);
 
   res.status(201).json({
     numero: commande.numero,
     total: commande.total,
     message: "Commande reçue ! Vos plats arrivent bientôt. 🌱",
   });
-});
+}));
 
-app.get("/api/mes-commandes", exigerConnexion, (req, res) => {
-  res.json(commandesStockage.commandesDe(req.utilisateur.id));
-});
+app.get("/api/mes-commandes", exigerConnexion, route(async (req, res) => {
+  res.json(await commandesStockage.commandesDe(req.utilisateur.id));
+}));
 
 /* ---------------------------- Comptes -------------------------------- */
 
@@ -137,7 +160,7 @@ function emailValide(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || ""));
 }
 
-app.post("/api/inscription", (req, res) => {
+app.post("/api/inscription", route(async (req, res) => {
   const nom = String(req.body.nom || "").trim();
   const email = String(req.body.email || "").trim();
   const motDePasse = String(req.body.motDePasse || "");
@@ -151,21 +174,21 @@ app.post("/api/inscription", (req, res) => {
   if (motDePasse.length < 8) {
     return res.status(400).json({ erreur: "Le mot de passe doit contenir au moins 8 caractères." });
   }
-  if (utilisateurs.trouverParEmail(email)) {
+  if (await utilisateurs.trouverParEmail(email)) {
     return res.status(409).json({ erreur: "Un compte existe déjà avec cet e-mail." });
   }
 
-  const nouvelUtilisateur = utilisateurs.creerUtilisateur({ nom, email, motDePasse });
+  const nouvelUtilisateur = await utilisateurs.creerUtilisateur({ nom, email, motDePasse });
   const jeton = creerJeton(nouvelUtilisateur);
   res.cookie(NOM_COOKIE, jeton, optionsCookie());
   res.status(201).json({ utilisateur: utilisateurs.sansMotDePasse(nouvelUtilisateur) });
-});
+}));
 
-app.post("/api/connexion", (req, res) => {
+app.post("/api/connexion", route(async (req, res) => {
   const email = String(req.body.email || "").trim();
   const motDePasse = String(req.body.motDePasse || "");
 
-  const utilisateur = utilisateurs.trouverParEmail(email);
+  const utilisateur = await utilisateurs.trouverParEmail(email);
   if (!utilisateur || !utilisateurs.verifierMotDePasse(utilisateur, motDePasse)) {
     return res.status(401).json({ erreur: "E-mail ou mot de passe incorrect." });
   }
@@ -173,18 +196,18 @@ app.post("/api/connexion", (req, res) => {
   const jeton = creerJeton(utilisateur);
   res.cookie(NOM_COOKIE, jeton, optionsCookie());
   res.json({ utilisateur: utilisateurs.sansMotDePasse(utilisateur) });
-});
+}));
 
 app.post("/api/deconnexion", (req, res) => {
   res.clearCookie(NOM_COOKIE, { path: "/" });
   res.json({ ok: true });
 });
 
-app.get("/api/moi", (req, res) => {
+app.get("/api/moi", route(async (req, res) => {
   if (!req.utilisateur) return res.json({ utilisateur: null });
-  const utilisateur = utilisateurs.trouverParId(req.utilisateur.id);
+  const utilisateur = await utilisateurs.trouverParId(req.utilisateur.id);
   res.json({ utilisateur: utilisateur ? utilisateurs.sansMotDePasse(utilisateur) : null });
-});
+}));
 
 if (require.main === module) {
   app.listen(PORT, () => {
