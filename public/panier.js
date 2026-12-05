@@ -1,13 +1,33 @@
 // public/panier.js
 // Panier partagé entre les pages, persisté en localStorage pour survivre
-// à la navigation entre l'accueil et une fiche produit.
+// à la navigation entre l’accueil et une fiche produit.
+// Nécessite outils.js (echapperHtml, formatPrix).
+// Le localStorage est modifiable par n’importe quel script ou extension : son
+// contenu est donc revalidé au chargement et échappé à l’affichage. Les prix
+// affichés ici ne servent qu’à l’information : le serveur recalcule le total.
 (function () {
   const CLE_STOCKAGE = "greenfood_panier";
 
+  const QUANTITE_MAX = 20;
+
   function chargerPanier() {
     try {
-      const brut = localStorage.getItem(CLE_STOCKAGE);
-      return brut ? JSON.parse(brut) : [];
+      const brut = JSON.parse(localStorage.getItem(CLE_STOCKAGE) || "[]");
+      if (!Array.isArray(brut)) return [];
+      return brut
+        .filter(
+          (a) =>
+            a &&
+            Number.isInteger(a.id) &&
+            typeof a.nom === "string" &&
+            Number.isFinite(a.prix) &&
+            a.prix >= 0 &&
+            Number.isInteger(a.quantite) &&
+            a.quantite >= 1 &&
+            a.quantite <= QUANTITE_MAX
+        )
+        .slice(0, 20)
+        .map((a) => ({ id: a.id, nom: a.nom.slice(0, 80), prix: a.prix, quantite: a.quantite }));
     } catch (err) {
       return [];
     }
@@ -22,9 +42,6 @@
   }
 
   let panier = chargerPanier();
-
-  const formatPrix = (n) =>
-    Number(n).toLocaleString("fr-FR", { style: "currency", currency: "EUR" });
 
   function elements() {
     return {
@@ -59,13 +76,13 @@
         (a) => `
         <li class="panier-article">
           <div>
-            <p class="nom">${a.nom}</p>
-            <p class="sous-prix">${formatPrix(a.prix)} × ${a.quantite}</p>
+            <p class="nom">${echapperHtml(a.nom)}</p>
+            <p class="sous-prix">${echapperHtml(formatPrix(a.prix))} × ${echapperHtml(a.quantite)}</p>
           </div>
           <div class="quantite">
-            <button data-id="${a.id}" data-delta="-1" aria-label="Retirer un ${a.nom}">−</button>
-            <span>${a.quantite}</span>
-            <button data-id="${a.id}" data-delta="1" aria-label="Ajouter un ${a.nom}">+</button>
+            <button data-id="${echapperHtml(a.id)}" data-delta="-1" aria-label="Retirer une portion de ${echapperHtml(a.nom)}">−</button>
+            <span>${echapperHtml(a.quantite)}</span>
+            <button data-id="${echapperHtml(a.id)}" data-delta="1" aria-label="Ajouter une portion de ${echapperHtml(a.nom)}">+</button>
           </div>
         </li>`
       )
@@ -75,7 +92,7 @@
   function ajouter(produit) {
     const existant = panier.find((a) => a.id === produit.id);
     if (existant) {
-      existant.quantite += 1;
+      existant.quantite = Math.min(QUANTITE_MAX, existant.quantite + 1);
     } else {
       panier.push({ id: produit.id, nom: produit.nom, prix: produit.prix, quantite: 1 });
     }
@@ -87,7 +104,7 @@
   function changerQuantite(id, delta) {
     const article = panier.find((a) => a.id === id);
     if (!article) return;
-    article.quantite += delta;
+    article.quantite = Math.min(QUANTITE_MAX, article.quantite + delta);
     if (article.quantite <= 0) {
       panier = panier.filter((a) => a.id !== id);
     }
@@ -129,9 +146,9 @@
       panier = [];
       sauvegarderPanier(panier);
       rafraichir();
-      el.confirmation.textContent = `✅ ${data.message} (n° ${data.numero}, ${formatPrix(data.total)})`;
+      el.confirmation.textContent = `✅ ${data.message} (n°\u00a0${data.numero}, ${formatPrix(data.total)})`;
     } catch (err) {
-      el.confirmation.textContent = "❌ La commande n'a pas pu être envoyée. Réessayez.";
+      el.confirmation.textContent = "❌ La commande n’a pas pu être envoyée. Réessayez.";
       el.commander.disabled = panier.length === 0;
       console.error(err);
     }

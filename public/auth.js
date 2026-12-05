@@ -1,10 +1,6 @@
 // public/auth.js
 // Met à jour la zone de connexion de l'en-tête (#zone-auth) sur toutes les pages.
-function echapperHtml(texte) {
-  const div = document.createElement("div");
-  div.textContent = texte;
-  return div.innerHTML;
-}
+// Nécessite outils.js (echapperHtml).
 
 async function initialiserZoneAuth() {
   const zone = document.getElementById("zone-auth");
@@ -12,6 +8,7 @@ async function initialiserZoneAuth() {
 
   try {
     const reponse = await fetch("/api/moi");
+    if (!reponse.ok) throw new Error("Réponse serveur invalide");
     const { utilisateur } = await reponse.json();
 
     if (utilisateur) {
