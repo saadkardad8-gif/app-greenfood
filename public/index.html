@@ -5,20 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GreenFood — Manger frais, manger vrai</title>
   <meta name="description" content="Bols, salades et soupes de saison, préparés le matin même et livrés chez vous." />
-  <script>
-    (function () {
-      try {
-        var pref = localStorage.getItem("greenfood-theme");
-        var systeme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-        document.documentElement.setAttribute("data-theme", pref || systeme);
-      } catch (err) {
-        document.documentElement.setAttribute("data-theme", "light");
-      }
-    })();
-  </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="theme-init.js"></script>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -37,11 +25,11 @@
   <main>
 
     <section class="hero">
-      <p class="eyebrow">Préparé ce matin · Livré aujourd'hui</p>
+      <p class="eyebrow">Préparé ce matin · Livré aujourd’hui</p>
       <h1>Manger frais, <br /><em>manger vrai.</em></h1>
       <p class="hero-texte">
         Des bols, soupes et salades cuisinés chaque matin avec des produits
-        de saison, locaux quand c'est possible, bons tout le temps.
+        de saison, locaux quand c’est possible, bons tout le temps.
       </p>
     </section>
 
@@ -66,7 +54,7 @@
       <h2>Votre panier</h2>
       <button id="fermer-panier" class="fermer" aria-label="Fermer le panier">✕</button>
     </div>
-    <p id="panier-vide" class="panier-vide">Votre panier est vide. Ajoutez un plat !</p>
+    <p id="panier-vide" class="panier-vide">Votre panier est vide. Ajoutez un plat !</p>
     <ul id="liste-panier" class="panier-liste"></ul>
     <div class="panier-pied">
       <p class="total"><span>Total</span> <strong id="total-panier">0,00 €</strong></p>
@@ -81,6 +69,7 @@
     <p>🌱 GreenFood — préparé avec amour chaque matin.</p>
   </footer>
 
+  <script src="outils.js"></script>
   <script src="theme.js"></script>
   <script src="auth.js"></script>
   <script src="panier.js"></script>

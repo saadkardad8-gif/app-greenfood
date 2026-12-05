@@ -1,11 +1,9 @@
-// public/script.js — logique propre à la page d'accueil (grille + filtres).
+// public/script.js — logique propre à la page d’accueil (grille + filtres).
+// Nécessite outils.js (echapperHtml, formatPrix).
 const grille = document.getElementById("grille-produits");
 const filtres = document.querySelectorAll(".filtre");
 
 let catalogue = [];
-
-const formatPrix = (n) =>
-  n.toLocaleString("fr-FR", { style: "currency", currency: "EUR" });
 
 async function chargerProduits(cat = "tous") {
   grille.innerHTML = '<p class="chargement">Chargement du menu…</p>';
@@ -16,7 +14,7 @@ async function chargerProduits(cat = "tous") {
     afficherProduits(catalogue);
   } catch (err) {
     grille.innerHTML =
-      '<p class="chargement">Impossible de charger le menu. Vérifiez que le serveur est lancé (node index.js).</p>';
+      '<p class="chargement">Impossible de charger le menu pour le moment. Réessayez dans un instant.</p>';
     console.error(err);
   }
 }
@@ -30,15 +28,15 @@ function afficherProduits(produits) {
     .map(
       (p) => `
       <article class="carte">
-        <a class="carte-lien" href="produit.html?id=${p.id}">
-          <span class="emoji" aria-hidden="true">${p.emoji}</span>
+        <a class="carte-lien" href="produit.html?id=${encodeURIComponent(p.id)}">
+          <span class="emoji" aria-hidden="true">${echapperHtml(p.emoji)}</span>
           ${p.saison ? '<span class="badge-saison">De saison</span>' : ""}
-          <h3>${p.nom}</h3>
-          <p class="desc">${p.desc}</p>
+          <h3>${echapperHtml(p.nom)}</h3>
+          <p class="desc">${echapperHtml(p.desc)}</p>
         </a>
         <div class="carte-pied">
           <span class="prix">${formatPrix(p.prix)}</span>
-          <button class="ajouter" data-id="${p.id}">Ajouter</button>
+          <button class="ajouter" data-id="${echapperHtml(p.id)}">Ajouter</button>
         </div>
       </article>`
     )
